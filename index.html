@@ -49,6 +49,11 @@
   .bp-meldung.bp-err { background: #f8e3de; color: #8c2f1c; }
   .bp-preis { background: #fff; padding: 12px 14px; border-radius: 8px; border-left: 4px solid #1f6f78; font-size: 13px; }
   .bp-preis div { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+  .bp-vorteile { background: #e9f3f3; border: 1px solid #cfe3e4; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .bp-vorteile strong { display: block; margin-bottom: 6px; color: #1f6f78; }
+  .bp-vorteile ul { list-style: none; margin: 0; padding: 0; }
+  .bp-vorteile li { padding-left: 22px; position: relative; margin-bottom: 4px; }
+  .bp-vorteile li::before { content: "\2713"; position: absolute; left: 2px; color: #1f6f78; font-weight: 700; }
   .bp-preis hr { border: none; border-top: 1px solid #e6e1d8; margin: 8px 0; }
   .bp-preis .bp-summe { font-size: 16px; font-weight: 700; color: #1f6f78; margin: 0; }
   .bp-preis .bp-warnung { color: #c4513a; font-weight: 600; display: block; margin: 0; }
@@ -75,8 +80,15 @@
     KAUTION_BIS_2: 300,     // Kaution bei 1-2 Personen
     KAUTION_AB_3: 450,      // Kaution bei 3-6 Personen
     STEUER: 0.07,           // wird auf (Übernachtungen + Endreinigung) berechnet
+    TEXT_VORTEILE: "Deine Vorteile bei Direktbuchung",
+    VORTEILE: [
+      "Deutschsprachige Betreuung vor Ort (inkl. Inseltouren)",
+      "Kostenfreier Late Check-out",
+      "Ein fester Preis (keine Saisonpreise)",
+      "Keine Portal-Gebühren"
+    ],
     TEXT_TITEL: "Preis berechnen & unverbindlich anfragen",
-    TEXT_DANKE: "Vielen Dank für Ihre Anfrage. Wir melden uns in Kürze bei Ihnen."
+    TEXT_DANKE: "Vielen Dank für deine Anfrage. Wir melden uns in Kürze bei dir."
   };
 
   var root = document.getElementById("bp-belegungsplan");
@@ -126,7 +138,14 @@
       '<span class="bp-leise">Die Kaution wird nach der Abreise abzüglich der Verbrauchskosten innerhalb 1 Woche zurückerstattet.</span>';
   }
 
+  function preisSichtbar() {
+    var p = berechne();
+    return !!(p && p.n >= CONFIG.MIN_NAECHTE);
+  }
+
   function updatePreis() {
+    var box = document.getElementById("bp-vorteile");
+    if (box) box.style.display = preisSichtbar() ? "" : "none";
     var el = document.getElementById("bp-preis");
     if (el) el.innerHTML = preisHtml();
     sendHeight();
@@ -217,6 +236,7 @@
     html += '<div><label>Gäste ab 2 Jahren</label><select id="bp-erw">' + optionen(1, CONFIG.MAX_PERSONEN, state.form.erwachsene, "Person", "Personen") + '</select></div>';
     html += '<div><label>Kinder unter 2 (kostenlos)</label><select id="bp-kinder">' + optionen(0, CONFIG.MAX_KINDER, state.form.kinder, "Kind", "Kinder") + '</select></div>';
     html += '<div class="bp-voll"><div class="bp-preis" id="bp-preis">' + preisHtml() + '</div></div>';
+    html += '<div class="bp-voll bp-vorteile" id="bp-vorteile"' + (preisSichtbar() ? '' : ' style="display:none"') + '><strong>' + esc(CONFIG.TEXT_VORTEILE) + '</strong><ul>' + CONFIG.VORTEILE.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ul></div>';
     html += '<div><label>Vorname *</label><input type="text" id="bp-vorname" value="' + esc(state.form.vorname) + '"></div>';
     html += '<div><label>Nachname *</label><input type="text" id="bp-nachname" value="' + esc(state.form.nachname) + '"></div>';
     html += '<div class="bp-voll"><label>E-Mail-Adresse *</label><input type="email" id="bp-email" value="' + esc(state.form.email) + '"></div>';
