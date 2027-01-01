@@ -49,7 +49,7 @@
   .bp-meldung.bp-err { background: #f8e3de; color: #8c2f1c; }
   .bp-preis { background: #fff; padding: 12px 14px; border-radius: 8px; border-left: 4px solid #1f6f78; font-size: 13px; }
   .bp-preis div { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
-  .bp-vorteile { background: #e9f3f3; border: 1px solid #cfe3e4; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .bp-vorteile { background: #e9f3f3; border: 1px solid #cfe3e4; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; }
   .bp-vorteile strong { display: block; margin-bottom: 6px; color: #1f6f78; }
   .bp-vorteile ul { list-style: none; margin: 0; padding: 0; }
   .bp-vorteile li { padding-left: 22px; position: relative; margin-bottom: 4px; }
@@ -138,14 +138,7 @@
       '<span class="bp-leise">Die Kaution wird nach der Abreise abzüglich der Verbrauchskosten innerhalb 1 Woche zurückerstattet.</span>';
   }
 
-  function preisSichtbar() {
-    var p = berechne();
-    return !!(p && p.n >= CONFIG.MIN_NAECHTE);
-  }
-
   function updatePreis() {
-    var box = document.getElementById("bp-vorteile");
-    if (box) box.style.display = preisSichtbar() ? "" : "none";
     var el = document.getElementById("bp-preis");
     if (el) el.innerHTML = preisHtml();
     sendHeight();
@@ -202,131 +195,5 @@
 
     var y = m1.getFullYear(), m = m1.getMonth();
     var startWochentag = (new Date(y, m, 1).getDay() + 6) % 7;
-    var tageImMonat = new Date(y, m + 1, 0).getDate();
+    var tageImMonat = new
 
-    html += '<div class="bp-monat"><div class="bp-wt-leiste">';
-    for (var i = 0; i < 7; i++) html += '<div class="bp-wt">' + WT[i] + '</div>';
-    html += '</div><div class="bp-raster">';
-    for (var i = 0; i < startWochentag; i++) html += '<div class="bp-tag bp-leer"></div>';
-    for (var t = 1; t <= tageImMonat; t++) {
-      var d = new Date(y, m, t), kStr = key(d), status = state.belegung[kStr];
-      var vergangen = d < heute, css = "bp-tag";
-      if (vergangen) css += " bp-vergangen";
-      else if (status === "belegt") css += " bp-belegt";
-      else if (status === "reserviert") css += " bp-reserviert";
-      else if (status === "geschlossen") css += " bp-geschlossen";
-      else css += " bp-frei";
-      if (d.getTime() === heute.getTime()) css += " bp-heute";
-      if (state.start && !state.ende && state.start.getTime() === d.getTime()) css += " bp-auswahl";
-      if (state.start && state.ende && d > state.start && d < state.ende) css += " bp-im-bereich";
-      if (state.start && state.ende && (state.ende.getTime() === d.getTime() || state.start.getTime() === d.getTime())) css += " bp-auswahl";
-      html += '<button type="button" class="' + css + '" data-datum="' + kStr + '" ' + (vergangen || gesperrt(status) ? 'disabled' : '') + '>' + t + '</button>';
-    }
-    html += '</div></div>';
-
-    html += '<div class="bp-legende"><span><i style="background:#fff"></i> Frei</span><span><i style="background:#c4513a"></i> Belegt</span><span><i style="background:#d9822b"></i> Reserviert</span><span><i style="background:#999"></i> Geschlossen</span><span><i style="background:#1f6f78"></i> Auswahl</span></div></div>';
-
-    var n = (state.start && state.ende) ? naechte(state.start, state.ende) : 0;
-    html += '<div class="bp-form"><h3>' + CONFIG.TEXT_TITEL + '</h3>';
-    html += '<div class="bp-zeitraum"><div><small>Anreise</small><strong>' + (state.start ? deDatum(state.start) : 'Bitte wählen...') + '</strong></div><div><small>Abreise</small><strong>' + (state.ende ? deDatum(state.ende) : 'Bitte wählen...') + '</strong></div>';
-    if (n > 0) html += '<div><small>Dauer</small><strong>' + n + ' Nächte</strong></div>';
-    html += '</div>';
-
-    html += '<div class="bp-felder">';
-    html += '<div><label>Gäste ab 2 Jahren</label><select id="bp-erw">' + optionen(1, CONFIG.MAX_PERSONEN, state.form.erwachsene, "Person", "Personen") + '</select></div>';
-    html += '<div><label>Kinder unter 2 (kostenlos)</label><select id="bp-kinder">' + optionen(0, CONFIG.MAX_KINDER, state.form.kinder, "Kind", "Kinder") + '</select></div>';
-    html += '<div class="bp-voll"><div class="bp-preis" id="bp-preis">' + preisHtml() + '</div></div>';
-    html += '<div class="bp-voll bp-vorteile" id="bp-vorteile"' + (preisSichtbar() ? '' : ' style="display:none"') + '><strong>' + esc(CONFIG.TEXT_VORTEILE) + '</strong><ul>' + CONFIG.VORTEILE.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ul></div>';
-    html += '<div><label>Vorname *</label><input type="text" id="bp-vorname" value="' + esc(state.form.vorname) + '"></div>';
-    html += '<div><label>Nachname *</label><input type="text" id="bp-nachname" value="' + esc(state.form.nachname) + '"></div>';
-    html += '<div class="bp-voll"><label>E-Mail-Adresse *</label><input type="email" id="bp-email" value="' + esc(state.form.email) + '"></div>';
-    html += '<div class="bp-voll"><label>Nachricht / Notizfeld</label><textarea id="bp-nachr">' + esc(state.form.nachricht) + '</textarea></div>';
-    html += '<div class="bp-hp"><input type="text" id="bp-web" value="' + esc(state.form.website) + '"></div>';
-    html += '<div class="bp-voll"><button class="bp-btn" id="bp-senden"' + (state.sendet ? ' disabled' : '') + '>Anfrage absenden</button></div>';
-    html += '</div>';
-    if (state.meldung) html += '<div class="bp-meldung ' + (state.meldung.ok ? 'bp-ok' : 'bp-err') + '">' + esc(state.meldung.text) + '</div>';
-    html += '</div>';
-
-    root.innerHTML = html;
-    bindEvents();
-    sendHeight();
-  }
-
-  function bindEvents() {
-    var $ = function (id) { return document.getElementById(id); };
-    if ($("bp-prev")) $("bp-prev").onclick = function () { state.offset--; render(); };
-    if ($("bp-next")) $("bp-next").onclick = function () { state.offset++; render(); };
-
-    var buttons = root.querySelectorAll("[data-datum]");
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].onclick = function () { klickTag(parse(this.getAttribute("data-datum"))); };
-    }
-
-    $("bp-vorname").oninput = function () { state.form.vorname = this.value; };
-    $("bp-nachname").oninput = function () { state.form.nachname = this.value; };
-    $("bp-email").oninput = function () { state.form.email = this.value; };
-    $("bp-nachr").oninput = function () { state.form.nachricht = this.value; };
-    $("bp-erw").onchange = function () { state.form.erwachsene = this.value; updatePreis(); };
-    $("bp-kinder").onchange = function () { state.form.kinder = this.value; };
-
-    $("bp-senden").onclick = function () {
-      if ($("bp-web") && $("bp-web").value) return;
-      if (!state.form.vorname || !state.form.nachname || !state.form.email) {
-        state.meldung = { ok: false, text: "Bitte füllen Sie Vorname, Nachname und E-Mail aus." }; render(); return;
-      }
-      if (!state.start || !state.ende) {
-        state.meldung = { ok: false, text: "Bitte wählen Sie An- und Abreisedatum im Kalender aus." }; render(); return;
-      }
-      var p = berechne();
-      if (p.n < CONFIG.MIN_NAECHTE) {
-        state.meldung = { ok: false, text: "Der Mindestaufenthalt beträgt " + CONFIG.MIN_NAECHTE + " Nächte." }; render(); return;
-      }
-
-      state.sendet = true; render();
-
-      var payload = {
-        anreise: deDatum(state.start),
-        abreise: deDatum(state.ende),
-        naechte: p.n,
-        name: state.form.vorname + " " + state.form.nachname,
-        email: state.form.email,
-        erwachsene: state.form.erwachsene,
-        kinder: state.form.kinder,
-        nachricht: state.form.nachricht,
-        gesamtpreis: eur(p.gesamt),
-        kaution: eur(p.kaution)
-      };
-
-      fetch(CONFIG.API_URL, { method: "POST", body: JSON.stringify(payload) })
-        .then(function (res) { return res.json(); })
-        .then(function (res) {
-          state.sendet = false;
-          if (res.ok) {
-            state.meldung = { ok: true, text: CONFIG.TEXT_DANKE };
-            state.start = null; state.ende = null;
-            state.form = { vorname: "", nachname: "", email: "", erwachsene: "2", kinder: "0", nachricht: "", website: "" };
-          } else {
-            state.meldung = { ok: false, text: "Fehler vom Server: " + (res.fehler || res.error || "Unbekannt") };
-          }
-          render();
-        })
-        .catch(function (err) {
-          state.sendet = false;
-          state.meldung = { ok: false, text: "Netzwerk- oder CORS-Fehler: " + err };
-          render();
-        });
-    };
-  }
-
-  // Meldet die Seitenhöhe an die einbettende Webseite (optional, für automatische iframe-Höhe)
-  function sendHeight() {
-    try { parent.postMessage({ bpHeight: document.body.offsetHeight }, "*"); } catch (e) {}
-  }
-
-  window.addEventListener("resize", sendHeight);
-  window.addEventListener("load", sendHeight);
-  ladeDaten();
-})();
-</script>
-</body>
-</html>
